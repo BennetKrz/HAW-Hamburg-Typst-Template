@@ -28,6 +28,7 @@
   list-of-figures: true,
   list-of-tables: true,
   listings: true,
+  double-sided-printing: false,
 ) = {
   let THESIS_HEADING_EXTRA_TOP_MARGIN = 70pt
   let PAGE_MARGIN_TOP = 37mm
@@ -52,6 +53,21 @@
     numbering: "i",
     number-align: right,
     binding: left,
+    footer: context {
+      if page.numbering() == none or is-blank-page() {
+        return
+      }
+      if double-sided-printing {
+        align(
+          if calc.odd(here().page()) {
+            right
+          } else {
+            left
+          },
+          counter(page).display(page().numbering),
+        )
+      }
+    },
     header-ascent: 24pt,
     header: context {
       let current-page = here().page()
@@ -117,8 +133,13 @@
   )
   show heading.where(level: 1): it => {
     if is-thesis {
-      pagebreak(weak: true)
-      v(THESIS_HEADING_EXTRA_TOP_MARGIN)
+      if double-sided-printing {
+        pagebreak(to: "odd", weak: true)
+        v(THESIS_HEADING_EXTRA_TOP_MARGIN)
+      } else {
+        pagebreak(weak: true)
+        v(THESIS_HEADING_EXTRA_TOP_MARGIN)
+      }
     }
     it
   }
@@ -213,8 +234,7 @@
     // Keywords are expose only, as it has no abstract page
     if is-expose and keywords != none {
       let has-keywords = (
-        (type(keywords) == array and keywords.len() > 0)
-          or (type(keywords) != array and keywords != "")
+        (type(keywords) == array and keywords.len() > 0) or (type(keywords) != array and keywords != "")
       )
       if has-keywords {
         let keywords-text = if type(keywords) == array {

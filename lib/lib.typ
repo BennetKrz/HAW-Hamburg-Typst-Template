@@ -40,6 +40,7 @@
   list-of-figures: false,
   list-of-tables: false,
   listings: false,
+  double-sided-printing: false,
   body,
 ) = {
   import "template.typ": template
@@ -73,6 +74,7 @@
     list-of-figures: list-of-figures,
     list-of-tables: list-of-tables,
     listings: listings,
+    double-sided-printing: double-sided-printing,
   )
 }
 
@@ -90,6 +92,7 @@
   list-of-figures: false,
   list-of-tables: false,
   listings: false,
+  double-sided-printing: false,
   body,
 ) = {
   import "template.typ": template
@@ -123,6 +126,7 @@
     list-of-figures: list-of-figures,
     list-of-tables: list-of-tables,
     listings: listings,
+    double-sided-printing: double-sided-printing,
   )
 }
 
@@ -145,6 +149,7 @@
   list-of-figures: true,
   list-of-tables: true,
   listings: true,
+  double-sided-printing: false,
   body,
 ) = {
   import "template.typ": template
@@ -178,6 +183,7 @@
     list-of-figures: list-of-figures,
     list-of-tables: list-of-tables,
     listings: listings,
+    double-sided-printing: double-sided-printing,
   )
 }
 
@@ -200,6 +206,7 @@
   list-of-figures: true,
   list-of-tables: true,
   listings: true,
+  double-sided-printing: false,
   body,
 ) = {
   import "template.typ": template
@@ -233,5 +240,6 @@
     list-of-figures: list-of-figures,
     list-of-tables: list-of-tables,
     listings: listings,
+    double-sided-printing: double-sided-printing,
   )
 }
