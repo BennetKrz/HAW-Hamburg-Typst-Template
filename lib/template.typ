@@ -30,6 +30,14 @@
   listings: true,
   double-sided-printing: false,
 ) = {
+  let outer-side(single-sided) = if not double-sided-printing {
+    single-sided
+  } else if calc.even(here().page()) {
+    left
+  } else {
+    right
+  }
+
   let THESIS_HEADING_EXTRA_TOP_MARGIN = 70pt
   let PAGE_MARGIN_TOP = 37mm
 
@@ -54,19 +62,8 @@
     number-align: right,
     binding: left,
     footer: context {
-      if page.numbering() == none or is-blank-page() {
-        return
-      }
-      if double-sided-printing {
-        align(
-          if calc.odd(here().page()) {
-            right
-          } else {
-            left
-          },
-          counter(page).display(page().numbering),
-        )
-      }
+      if page.numbering == none or is-blank-page() { return }
+      align(outer-side(right), counter(page).display())
     },
     header-ascent: 24pt,
     header: context {
@@ -101,11 +98,11 @@
       grid(
         rows: 2,
         gutter: 5pt,
-        if heading.numbering != none {
+        align(outter-side(right), if heading.numbering != none {
           emph(counter(heading.func()).display(at: heading.location()) + [ ] + heading.body)
         } else {
           emph(heading.body)
-        },
+        }),
         line(length: 100%, stroke: 0.7pt),
       )
     },
@@ -133,13 +130,8 @@
   )
   show heading.where(level: 1): it => {
     if is-thesis {
-      if double-sided-printing {
-        pagebreak(to: "odd", weak: true)
-        v(THESIS_HEADING_EXTRA_TOP_MARGIN)
-      } else {
-        pagebreak(weak: true)
-        v(THESIS_HEADING_EXTRA_TOP_MARGIN)
-      }
+      pagebreak(weak: true)
+      v(THESIS_HEADING_EXTRA_TOP_MARGIN)
     }
     it
   }
