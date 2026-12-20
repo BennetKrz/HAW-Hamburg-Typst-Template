@@ -41,6 +41,31 @@
   let THESIS_HEADING_EXTRA_TOP_MARGIN = 70pt
   let PAGE_MARGIN_TOP = 37mm
 
+  // Starts a new page. In double-sided mode it is always a right-hand (odd) page; the
+  // markers around the break let is-blank-page() find the empty page it may insert.
+  let chapter-break() = if double-sided-printing {
+    [#metadata(none) <haw-odd-break-start>]
+    pagebreak(to: "odd", weak: true)
+    [#metadata(none) <haw-odd-break-end>]
+  } else {
+    pagebreak(weak: true)
+  }
+
+  // A page is blank if it lies between the two markers of a chapter-break(). The start
+  // marker's own page counts too if the marker is at its top, i.e. nothing precedes it.
+  let is-blank-page() = {
+    let current-page = here().page()
+    query(<haw-odd-break-start>)
+      .zip(query(<haw-odd-break-end>))
+      .any(((start, end)) => {
+        let start-pos = start.location().position()
+        let starts-before = (
+          start-pos.page < current-page or (start-pos.page == current-page and start-pos.y <= PAGE_MARGIN_TOP + 2pt)
+        )
+        starts-before and current-page < end.location().page()
+      })
+  }
+
   let title = if language == "en" {
     if title-en != none { title-en } else if title-de != none { title-de } else { "" }
   } else {
@@ -67,6 +92,7 @@
     },
     header-ascent: 24pt,
     header: context {
+      if is-blank-page() { return }
       let current-page = here().page()
       let headings-on-page = query(heading.where(level: 1)).filter(h => h.location().page() == current-page)
 
@@ -98,7 +124,7 @@
       grid(
         rows: 2,
         gutter: 5pt,
-        align(outter-side(right), if heading.numbering != none {
+        align(outer-side(left), if heading.numbering != none {
           emph(counter(heading.func()).display(at: heading.location()) + [ ] + heading.body)
         } else {
           emph(heading.body)
@@ -130,7 +156,7 @@
   )
   show heading.where(level: 1): it => {
     if is-thesis {
-      pagebreak(weak: true)
+      chapter-break()
       v(THESIS_HEADING_EXTRA_TOP_MARGIN)
     }
     it
@@ -216,6 +242,10 @@
 
   // Content
   {
+    // Page 1 must be a right-hand page in double-sided mode
+    if double-sided-printing {
+      chapter-break()
+    }
     // Reset page numbering and set it to numbers
     set page(numbering: "1")
     counter(page).update(1)
