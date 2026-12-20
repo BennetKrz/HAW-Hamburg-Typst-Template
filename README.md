@@ -97,6 +97,7 @@ All template functions (`report`, `expose`, `bachelor-thesis`, `master-thesis`) 
 | `list-of-figures` | `true` (theses) / `false` (report, exposé) | Toggle the list of figures (only shown if figures exist). |
 | `list-of-tables` | `true` (theses) / `false` (report, exposé) | Toggle the list of tables (only shown if tables exist). |
 | `listings` | `true` (theses) / `false` (report, exposé) | Toggle the list of code listings (only shown if raw figures exist). |
+| `double-sided-printing` | `false` | Layout for double-sided printing like the LaTeX `twoside` option: margins shift towards the binding, page numbers go to the outer edge and running headers to the inner edge, and front-matter section of a thesis start on a right-hand page. |
 
 Additional exported helpers:
 

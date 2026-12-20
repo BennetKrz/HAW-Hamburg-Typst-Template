@@ -30,13 +30,9 @@
   listings: true,
   double-sided-printing: false,
 ) = {
-  let outer-side(single-sided) = if not double-sided-printing {
-    single-sided
-  } else if calc.even(here().page()) {
-    left
-  } else {
-    right
-  }
+  // Inner edge is next to the binding, which is the left edge on odd and single-sided pages.
+  let inner-side() = if double-sided-printing and calc.even(here().page()) { right } else { left }
+  let outer-side() = if inner-side() == left { right } else { left }
 
   let THESIS_HEADING_EXTRA_TOP_MARGIN = 70pt
   let PAGE_MARGIN_TOP = 37mm
@@ -82,13 +78,18 @@
     keywords: if keywords == none { () } else { keywords },
   )
   set page(
-    margin: (left: 31.5mm, right: 31.5mm, top: PAGE_MARGIN_TOP, bottom: 56mm),
+    // Double-sided: same text width, but shifted towards the binding like the LaTeX template's twoside layout.
+    margin: if double-sided-printing {
+      (inside: 25.2mm, outside: 37.8mm, top: PAGE_MARGIN_TOP, bottom: 56mm)
+    } else {
+      (left: 31.5mm, right: 31.5mm, top: PAGE_MARGIN_TOP, bottom: 56mm)
+    },
     numbering: "i",
     number-align: right,
     binding: left,
     footer: context {
       if page.numbering == none or is-blank-page() { return }
-      align(outer-side(right), counter(page).display())
+      align(outer-side(), counter(page).display())
     },
     header-ascent: 24pt,
     header: context {
@@ -124,7 +125,7 @@
       grid(
         rows: 2,
         gutter: 5pt,
-        align(outer-side(left), if heading.numbering != none {
+        align(inner-side(), if heading.numbering != none {
           emph(counter(heading.func()).display(at: heading.location()) + [ ] + heading.body)
         } else {
           emph(heading.body)
@@ -156,7 +157,13 @@
   )
   show heading.where(level: 1): it => {
     if is-thesis {
-      chapter-break()
+      // Like the LaTeX template (scrreprt, open=any), only front matter starts on a
+      // right-hand page; chapters in the body start on the next page of either side.
+      context if query(selector(<haw-body-start>).before(here())).len() > 0 {
+        pagebreak(weak: true)
+      } else {
+        chapter-break()
+      }
       v(THESIS_HEADING_EXTRA_TOP_MARGIN)
     }
     it
@@ -185,7 +192,13 @@
     study-course: study-course,
     supervisors: supervisors,
     submission-date: submission-date,
+    double-sided-printing: double-sided-printing,
   )
+
+  // The abstract starts on a right-hand page, as in the LaTeX template.
+  if is-thesis and double-sided-printing {
+    chapter-break()
+  }
 
   // Abstract
   import "pages/abstract.typ": abstract_page

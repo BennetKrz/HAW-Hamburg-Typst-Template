@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add `double-sided-printing` parameter for alternating page numbers and headers, with the front matter and page 1 starting on right-hand pages
+
 ## 0.13.0
 
 - Expose section toggle parameters (`table-of-contents`, `list-of-figures`, `list-of-tables`, `listings`) on all templates

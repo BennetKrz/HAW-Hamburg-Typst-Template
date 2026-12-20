@@ -10,3 +10,6 @@ generated
 
 # Visual regression test diff output
 tests/output
+
+# Ignore HAW-Latex Template for comparison
+latex-template

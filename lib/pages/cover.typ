@@ -12,6 +12,7 @@
   study-course: "",
   supervisors: (),
   submission-date: none,
+  double-sided-printing: false,
 ) = {
   // Normalize supervisors into an array so none, strings, content, and arrays all work
   let supervisor-list = if supervisors == none or supervisors == "" {
@@ -129,8 +130,8 @@
   }
 
   if is-thesis {
-    // Second cover page
-    pagebreak()
+    // Second cover page, on a right-hand page in double-sided mode
+    pagebreak(to: if double-sided-printing { "odd" })
 
     // Set the document's basic properties.
     set page(
